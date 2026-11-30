@@ -26,7 +26,6 @@ window.addEventListener('languagechange', setLanguage);
 function openSharedGame() {
   if (!/^#(?:v1|1)\./.test(location.hash)) return;
   const app = new URL('app/', location.href);
-  app.search = location.search;
   app.hash = location.hash;
   location.replace(app.href);
   return true;
