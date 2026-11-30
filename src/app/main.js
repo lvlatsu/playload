@@ -309,7 +309,9 @@ function run(code, takeFocus = false, focusGeneration = focusRevision, waitForSt
   editorErrorLine = null;
   // The input/highlight path already counted the editor's lines. Only refresh
   // the visible gutter here so starting a large shared source does not scan it twice.
-  syncEditorScroll();
+  // updateEditorLines already prepared the visible gutter for large sources.
+  // Avoid reading scrollHeight here: it forces layout of enormous textareas.
+  if (code.length <= 30000) syncEditorScroll();
 
   if (touch && takeFocus && focusGeneration === focusRevision) {
     toolsOpen = false;
