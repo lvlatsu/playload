@@ -608,6 +608,9 @@ async function copy(text, target) {
 }
 
 function gameTitle(code) {
+  // A title belongs in the header. Bound the scan so very large shared sources
+  // cannot delay the editor merely to discover that they have no title.
+  code = code.slice(0, 4096);
   for (const comment of code.matchAll(/\s*(?:\/\/([^\r\n\u2028\u2029]*)|\/\*([\s\S]*?)\*\/)/gy)) {
     const title = /^[ \t]*(?:\*[ \t]*)?@title(?:[ \t]+([^\r\n\u2028\u2029]*))?$/m.exec(
       comment[1] ?? comment[2],
@@ -655,8 +658,6 @@ function scheduleURL(delay = 250, updateSnapshot = false, initial = false) {
   const version = ++urlRevision,
     code = $('editor').value,
     writeURL = !initial && (updateSnapshot || !!initialHash || editRevision > 0 || code !== starter);
-  const title = writeURL ? gameTitle(code) : null;
-  document.title = title ? `${title} — Playload` : 'Playload';
   urlTimer = setTimeout(async () => {
     try {
       const encoded = await encode(code);
@@ -794,6 +795,8 @@ $('editor').onscroll = syncEditorScroll;
 
 function changed() {
   editRevision++;
+  const title = gameTitle($('editor').value);
+  document.title = title ? `${title} — Playload` : 'Playload';
   if (latestSize) {
     clearTimeout(urlTimer);
     urlRevision++;
@@ -892,6 +895,8 @@ async function readFile(file, request, handle = null) {
   editorHistory.reset();
   filename = file.name;
   editRevision++;
+  const title = gameTitle(loadedSource);
+  document.title = title ? `${title} — Playload` : 'Playload';
   highlightEditor();
   toolsOpen = false;
   run(loadedSource);
@@ -1649,6 +1654,8 @@ if (initialHash) {
       if (initialEdit !== editRevision) return;
       loadedSource = code;
       $('editor').value = code;
+      const title = gameTitle(code);
+      document.title = title ? `${title} — Playload` : 'Playload';
       editorHistory.reset();
       highlightEditor();
       run(code, view === 'play', initialFocus, true);
