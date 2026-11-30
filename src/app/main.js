@@ -752,9 +752,9 @@ function syncFormatPosition(entry) {
 
 function updateEditorLines() {
   const source = $('editor').value;
-  editorLineCount = 1;
-  for (let index = source.indexOf('\n'); index !== -1; index = source.indexOf('\n', index + 1))
-    editorLineCount++;
+  // Count line breaks in one native regex pass instead of repeatedly searching
+  // from JavaScript; million-line shared sources must remain responsive.
+  editorLineCount = (source.match(/\n/g)?.length ?? 0) + 1;
   editorLineRange = '';
   $('workbench').style.setProperty(
     '--line-number-digits',
