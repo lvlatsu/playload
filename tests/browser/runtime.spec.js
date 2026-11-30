@@ -136,6 +136,8 @@ test('the untouched starter keeps a plain URL until one character changes, inclu
   await page.keyboard.insertText(' ');
   await expect(editor).toHaveValue(starter + ' ');
   await expect(page).toHaveTitle('My Game — Playload');
+  expect(new URL(page.url()).hash).toBe('');
+  await page.locator('#size-recalculate').click();
   await expect
     .poll(() =>
       page.evaluate(async () => {
@@ -152,6 +154,15 @@ test('the untouched starter keeps a plain URL until one character changes, inclu
     .poll(() =>
       page.evaluate(async () => {
         if (!location.hash) return null;
+        const { decode } = await import('/src/payload.js');
+        return decode(location.hash);
+      }),
+    )
+    .toBe(starter + ' ');
+  await page.locator('#size-recalculate').click();
+  await expect
+    .poll(() =>
+      page.evaluate(async () => {
         const { decode } = await import('/src/payload.js');
         return decode(location.hash);
       }),
@@ -180,6 +191,8 @@ test('Load and Run shortcuts work; the address follows edits and restores a book
   const historyLength = await page.evaluate(() => history.length);
   const source = 'function tick() { cls(5) }';
   await editor.fill(source);
+  expect(new URL(page.url()).hash).toBe('');
+  await page.locator('#size-recalculate').click();
   await expect
     .poll(() =>
       page.evaluate(async () => {
@@ -216,6 +229,8 @@ test('title comments update before Run and survive bookmarks, edits and a fresh 
   await editor.fill(source);
   await expect(page).toHaveTitle('Star Catcher — Playload');
   await expect(page.locator('#pause')).toBeDisabled();
+  expect(new URL(page.url()).hash).toBe('');
+  await page.locator('#size-recalculate').click();
   await expect
     .poll(() =>
       page.evaluate(async () => {
@@ -525,6 +540,8 @@ test('external file changes restart the game and update code, title and URL with
   await page.evaluate((source) => (window.testFileSource = source), source);
   await expect(editor).toHaveValue(source);
   await expect(page).toHaveTitle('Modified — Playload');
+  expect(new URL(page.url()).hash).toBe('');
+  await page.locator('#size-recalculate').click();
   await expect
     .poll(() =>
       page.evaluate(async () => {
