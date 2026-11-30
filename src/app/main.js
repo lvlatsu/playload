@@ -33,6 +33,10 @@ if (!stylesheet.sheet)
 
 const $ = (id) => document.getElementById(id);
 
+// The app has no query-string state. Remove tracking and legacy editor parameters,
+// including those preserved by the static host's automatic trailing-slash redirect.
+if (location.search) history.replaceState(null, '', location.pathname + location.hash);
+
 const initialHash = location.hash;
 const canvas = $('display'),
   context = canvas.getContext('2d');
@@ -661,7 +665,7 @@ function scheduleURL(delay = 250, updateSnapshot = false, initial = false) {
   urlTimer = setTimeout(async () => {
     try {
       const encoded = await encode(code);
-      if (version !== urlRevision || (updateSnapshot && code !== $('editor').value)) return;
+      if ((!updateSnapshot && version !== urlRevision) || (updateSnapshot && code !== $('editor').value)) return;
       const original = initialHash && editRevision === 0 && code === loadedSource,
         url = new URL(gameURL(location.href, original ? initialHash : encoded.hash));
       payload = encoded;
