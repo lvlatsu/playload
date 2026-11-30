@@ -147,6 +147,7 @@ test('the untouched starter keeps a plain URL until one character changes, inclu
       }),
     )
     .toBe(starter + ' ');
+  await editor.focus();
   await page.keyboard.press('ControlOrMeta+z');
   await expect(editor).toHaveValue(starter);
   await expect(page).toHaveTitle('My Game — Playload');
