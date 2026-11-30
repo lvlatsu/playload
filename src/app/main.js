@@ -758,6 +758,23 @@ function updateEditorLines() {
     '--line-number-digits',
     Math.max(2, String(editorLineCount).length),
   );
+
+  // Avoid forcing the browser to lay out a huge textarea during shared-link
+  // startup. The first visible gutter window is known without reading scrollHeight;
+  // normal scroll events perform the full virtualized measurement when needed.
+  if (source.length > 30000) {
+    const editor = $('editor'),
+      numbers = $('editor-line-numbers'),
+      lineHeight = parseFloat(getComputedStyle(editor).lineHeight),
+      visible = Math.ceil(editor.clientHeight / lineHeight) + 3,
+      last = Math.min(editorLineCount, visible);
+    numbers.textContent = Array.from({ length: last }, (_, index) => index + 1).join('\n');
+    editorLineRange = `0:${last}:${editorErrorLine}`;
+    numbers.style.transform = 'translateY(0px)';
+    $('editor-highlight').scrollTop = 0;
+    $('editor-highlight').scrollLeft = 0;
+    return;
+  }
   syncEditorScroll();
 }
 
