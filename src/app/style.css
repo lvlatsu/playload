@@ -1524,10 +1524,14 @@ body[data-touch='true'] #app {
 }
 
 body[data-touch='true'] header {
+  position: sticky;
+  top: 0;
+  z-index: 4;
   height: 56px;
   padding: 12px 0 0;
   align-items: flex-end;
   gap: 8px;
+  background: var(--body);
 }
 
 body[data-touch='true'] #views {
@@ -1575,7 +1579,7 @@ body[data-touch='true'] #tools-toggle[aria-expanded='true'] {
 }
 
 body[data-touch='true'] #workspace-toolbar {
-  position: absolute;
+  position: fixed;
   top: calc(56px + env(safe-area-inset-top));
   left: max(8px, env(safe-area-inset-left));
   right: max(8px, env(safe-area-inset-right));
