@@ -752,9 +752,9 @@ function syncFormatPosition(entry) {
 
 function updateEditorLines() {
   const source = $('editor').value;
-  // Count line breaks in one native regex pass instead of repeatedly searching
-  // from JavaScript; million-line shared sources must remain responsive.
-  editorLineCount = (source.match(/\n/g)?.length ?? 0) + 1;
+  // Count line breaks without allocating an array entry for every newline.
+  // Large shared sources can contain hundreds of thousands of blank lines.
+  editorLineCount = source.length - source.replace(/\n/g, '').length + 1;
   editorLineRange = '';
   $('workbench').style.setProperty(
     '--line-number-digits',
