@@ -29,6 +29,7 @@ test('Format removes excess blank lines, updates the shared source and remains o
   expect(requests).toHaveLength(1);
   expect(new URL(page.url()).hash).toBe('');
   await page.locator('#size-recalculate').click();
+  await expect.poll(() => new URL(page.url()).hash).toMatch(/^#v1\./);
   await expect.poll(async () => decode(new URL(page.url()).hash)).toBe(formatted);
   const encoded = await encode(formatted);
   await expect(page.locator('#size')).toHaveAttribute(
