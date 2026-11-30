@@ -1607,7 +1607,9 @@ const gameLayout = new ResizeObserver(() => requestAnimationFrame(fitGame));
 gameLayout.observe($('picture'));
 const editorLayout = new ResizeObserver(([entry]) => {
   syncFormatPosition(entry);
-  syncEditorScroll();
+  // Reading scrollHeight forces layout of huge textareas. Their initial gutter
+  // window was prepared by updateEditorLines; wait for an actual scroll event.
+  if ($('editor').value.length <= 30000) syncEditorScroll();
 });
 editorLayout.observe($('editor'));
 window.addEventListener('resize', () => {
