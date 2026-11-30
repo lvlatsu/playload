@@ -20,13 +20,15 @@ test('Format removes excess blank lines, updates the shared source and remains o
   });
   const editor = page.locator('#editor');
   await editor.fill(source);
-  await expect.poll(() => page.url().includes('#v1.')).toBe(true);
+  expect(new URL(page.url()).hash).toBe('');
   expect(requests).toEqual([]);
   await page.locator('#format').click();
   await expect(editor).toHaveValue(formatted);
   await expect(editor).toBeFocused();
   await expect(page.locator('#format')).toBeEnabled();
   expect(requests).toHaveLength(1);
+  expect(new URL(page.url()).hash).toBe('');
+  await page.locator('#size-recalculate').click();
   await expect.poll(async () => decode(new URL(page.url()).hash)).toBe(formatted);
   const encoded = await encode(formatted);
   await expect(page.locator('#size')).toHaveAttribute(
