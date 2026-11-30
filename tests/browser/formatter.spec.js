@@ -33,7 +33,7 @@ test('Format removes excess blank lines, updates the shared source and remains o
   const encoded = await encode(formatted);
   await expect(page.locator('#size')).toHaveAttribute(
     'title',
-    `${encoded.bytes} bytes · ${page.url().length} URL characters`,
+    `${encoded.bytes} compressed bytes · ${page.url().length} URL characters`,
   );
   await expect(page.locator('#editor-highlight')).toHaveText(formatted + '\n');
   await expect(page.locator('#editor-line-numbers')).toHaveText('1\n2\n3\n4\n5\n6');
