@@ -341,7 +341,7 @@ header::after {
 
 #workbench {
   --line-number-digits: 2;
-  --gutter-width: calc(var(--line-number-digits) * 1ch + 16px);
+  --gutter-width: 0px;
   position: relative;
   background: #1c1822;
   display: flex;
@@ -393,7 +393,7 @@ header::after {
   tab-size: 2;
 }
 
-#format {
+#line-numbers-toggle {
   position: absolute;
   z-index: 3;
   bottom: calc(4px + var(--editor-format-scrollbar-offset, 0px));
@@ -406,16 +406,36 @@ header::after {
   color: #1c1822;
 }
 
+#line-numbers-toggle[aria-pressed='true'] {
+  background: var(--active);
+}
+
+#format {
+  position: absolute;
+  z-index: 3;
+  bottom: calc(4px + var(--editor-format-scrollbar-offset, 0px));
+  left: 70px;
+  width: auto;
+  height: auto;
+  padding: 2px 4px;
+  border: 0;
+  background: #8f8598;
+  color: #1c1822;
+}
+
+#line-numbers-toggle:focus-visible,
 #format:focus-visible {
   filter: brightness(1.1);
 }
 
 @media (hover: hover) {
+  #line-numbers-toggle:hover,
   #format:hover {
     filter: brightness(1.1);
   }
 }
 
+#line-numbers-toggle:disabled,
 #format:disabled {
   opacity: 0.6;
 }
