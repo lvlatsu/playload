@@ -719,12 +719,27 @@ function scheduleURL(delay = 250, updateSnapshot = false, initial = false) {
 
 const highlighter = new EditorHighlighter($('editor-highlight'), $('editor'));
 let editorLineCount = 1,
-  editorLineRange = '';
+  editorLineRange = '',
+  lineNumbersVisible = false;
 
 function highlightEditor() {
   highlighter.update($('editor').value);
   updateEditorLines();
 }
+
+function setLineNumbersVisible(visible) {
+  lineNumbersVisible = visible;
+  $('editor-lines').hidden = !visible;
+  $('workbench').style.setProperty(
+    '--gutter-width',
+    visible ? 'calc(var(--line-number-digits) * 1ch + 16px)' : '0px',
+  );
+  $('line-numbers-toggle').setAttribute('aria-pressed', String(visible));
+  $('line-numbers-toggle').textContent = visible ? '行番号 OFF' : '行番号 ON';
+  if (visible) updateEditorLines();
+}
+
+$('line-numbers-toggle').onclick = () => setLineNumbersVisible(!lineNumbersVisible);
 
 function syncFormatPosition(entry) {
   const editor = $('editor'),
@@ -751,10 +766,13 @@ function syncFormatPosition(entry) {
 }
 
 function updateEditorLines() {
+  if (!lineNumbersVisible) return;
   const source = $('editor').value;
-  // Count line breaks without allocating an array entry for every newline.
-  // Large shared sources can contain hundreds of thousands of blank lines.
-  editorLineCount = source.length - source.replace(/\n/g, '').length + 1;
+  // Count line breaks only when line numbers are requested. Avoid allocating
+  // a match array or a replacement string for very large shared sources.
+  editorLineCount = 1;
+  for (let index = 0; index < source.length; index++)
+    if (source.charCodeAt(index) === 10) editorLineCount++;
   editorLineRange = '';
   $('workbench').style.setProperty(
     '--line-number-digits',
@@ -781,8 +799,11 @@ function updateEditorLines() {
 }
 
 function syncEditorScroll() {
-  const editor = $('editor'),
-    numbers = $('editor-line-numbers'),
+  const editor = $('editor');
+  $('editor-highlight').scrollTop = editor.scrollTop;
+  $('editor-highlight').scrollLeft = editor.scrollLeft;
+  if (!lineNumbersVisible) return;
+  const numbers = $('editor-line-numbers'),
     lineHeight = parseFloat(getComputedStyle(editor).lineHeight),
     // Native controls can round their scroll height for sources with millions
     // of lines. Keep the gutter virtualized and pin its final window at bottom.
@@ -807,8 +828,6 @@ function syncEditorScroll() {
     }).join('\n');
     editorLineRange = range;
   }
-  $('editor-highlight').scrollTop = editor.scrollTop;
-  $('editor-highlight').scrollLeft = editor.scrollLeft;
   numbers.style.transform = rounded && atBottom
     ? `translateY(${Math.max(0, editor.clientHeight - (last - first) * lineHeight)}px)`
     : `translateY(${first * lineHeight - editor.scrollTop}px)`;
