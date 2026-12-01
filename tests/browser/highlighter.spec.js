@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures.js';
 import { encode } from '../../src/payload.js';
 
-test('large comments and blank-line runs stay editable with correctly aligned line numbers', async ({
+test('line numbers are opt-in and remain aligned for large sources', async ({
   page,
 }) => {
   for (const prefix of [
@@ -17,10 +17,13 @@ test('large comments and blank-line runs stay editable with correctly aligned li
     await expect(page.locator('#start-game')).toBeVisible({ timeout: 3000 });
     expect(Date.now() - started).toBeLessThan(6000);
     await expect(page.locator('#editor')).toHaveValue(source);
+    expect(await page.locator('#editor-lines')).toBeHidden();
     expect(
       await page.locator('#editor').evaluate((editor) => getComputedStyle(editor).color),
     ).not.toBe('rgba(0, 0, 0, 0)');
+    await page.locator('#line-numbers-toggle').click();
     const numbers = page.locator('#editor-line-numbers');
+    await expect(page.locator('#editor-lines')).toBeVisible();
     if (prefix.length < 1000000)
       expect((await numbers.textContent()).split('\n').length).toBeLessThan(100);
     await page.locator('#editor').evaluate((editor) => {
