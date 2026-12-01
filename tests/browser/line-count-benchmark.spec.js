@@ -16,13 +16,13 @@ test('benchmark full line counting against incremental counting', async ({ page 
       return Number(times[Math.floor(times.length / 2)].toFixed(3));
     };
     return sizes.map((size) => {
-      const source = '\\n'.repeat(size);
+      const source = '\n'.repeat(size);
       let checksum = 0;
       const replace = measure(() => {
-        checksum += source.length - source.replace(/\\n/g, '').length + 1;
+        checksum += source.length - source.replace(/\n/g, '').length + 1;
       });
       const match = measure(() => {
-        checksum += (source.match(/\\n/g)?.length ?? 0) + 1;
+        checksum += (source.match(/\n/g)?.length ?? 0) + 1;
       });
       const loop = measure(() => {
         let count = 1;
@@ -30,7 +30,6 @@ test('benchmark full line counting against incremental counting', async ({ page 
         checksum += count;
       });
       const incremental = measure(() => {
-        // Simulate applying one known inserted/deleted newline to a cached total.
         let count = size + 1;
         count += 1;
         count -= 1;
