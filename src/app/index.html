@@ -124,7 +124,7 @@
               aria-hidden="true"
               tabindex="-1"
             ></pre>
-            <div id="editor-lines" aria-hidden="true"><pre id="editor-line-numbers"></pre></div>
+            <div id="editor-lines" aria-hidden="true" hidden><pre id="editor-line-numbers"></pre></div>
             <textarea
               id="editor"
               spellcheck="false"
@@ -133,6 +133,7 @@
               aria-label="JavaScript code"
               wrap="off"
             ></textarea>
+            <button id="line-numbers-toggle" type="button" aria-pressed="false">行番号 ON</button>
             <button
               id="format"
               type="button"
