@@ -21,9 +21,11 @@ async function stopProfile(session) {
 
   const nodes = new Map(profile.nodes.map((node) => [node.id, node]));
   const selfTime = new Map();
+  const sampleCounts = new Map();
   for (let index = 0; index < (profile.samples?.length ?? 0); index++) {
     const id = profile.samples[index];
     selfTime.set(id, (selfTime.get(id) ?? 0) + (profile.timeDeltas?.[index] ?? 0));
+    sampleCounts.set(id, (sampleCounts.get(id) ?? 0) + 1);
   }
 
   const cpu = [...selfTime].map(([id, microseconds]) => {
@@ -33,7 +35,7 @@ async function stopProfile(session) {
       function: frame.functionName || '(anonymous)',
       url: frame.url.split('/').slice(-2).join('/'),
       line: frame.lineNumber + 1,
-      samples: node.hitCount ?? 0,
+      samples: sampleCounts.get(id) ?? 0,
       selfMs: Math.round(microseconds / 100) / 10,
     };
   }).sort((a, b) => b.selfMs - a.selfMs).slice(0, 30);
