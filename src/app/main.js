@@ -299,7 +299,9 @@ function disableCRT() {
 }
 
 function run(code, takeFocus = false, focusGeneration = focusRevision, waitForStart = false) {
+  startupMark('run-show-player-start');
   showPlayer();
+  startupMark('run-show-player-end');
   playback.revision++;
   status();
   release();
@@ -309,7 +311,9 @@ function run(code, takeFocus = false, focusGeneration = focusRevision, waitForSt
   playback.awaitingStart = waitForStart;
   playback.paused = waitForStart;
   playback.running = false;
+  startupMark('run-playback-sync-start');
   playback.sync();
+  startupMark('run-playback-sync-end');
 
   pendingSource = code;
   gameError = '';
@@ -1713,7 +1717,9 @@ if (initialHash) {
       startupMark('editor-value-set');
       const title = gameTitle(code);
       document.title = title ? `${title} — Playload` : 'Playload';
+      startupMark('history-reset-start');
       editorHistory.reset();
+      startupMark('history-reset-end');
       highlightEditor();
       startupMark('highlight-requested');
       run(code, view === 'play', initialFocus, true);
