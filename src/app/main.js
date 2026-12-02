@@ -18,6 +18,9 @@ import { EditorHistory } from './editor-history.js';
 import { latinLetter } from './keys.js';
 import { starter, exampleLinks } from './examples.js';
 
+const startupMark = (name) => performance.mark(`playload:${name}`);
+startupMark('module-start');
+
 const stylesheet = document.querySelector('link[rel="stylesheet"]');
 if (!stylesheet.sheet)
   await new Promise((resolve, reject) => {
@@ -31,6 +34,8 @@ if (!stylesheet.sheet)
     );
   });
 
+startupMark('stylesheet-ready');
+
 const $ = (id) => document.getElementById(id);
 
 // The app has no query-string state. Remove tracking and legacy editor parameters,
@@ -43,10 +48,13 @@ const canvas = $('display'),
 const screenBackground = getComputedStyle($('viewport')).getPropertyValue('--face').trim();
 if (!screenBackground) throw new Error('The stylesheet could not load.');
 // Measure the first workspace layout with the bundled face, including the editor gutter.
+startupMark('font-load-start');
 await document.fonts.load('14px "JetBrains Mono"').catch(() => {});
+startupMark('font-load-end');
 const display = createDisplay(palette, canvas.width, canvas.height);
 const image = new ImageData(display.render(new Uint8Array(160 * 144)), canvas.width, canvas.height);
 const renderer = createFrameRenderer(paint);
+startupMark('display-ready');
 let renderedPalette = palette.map((hex) =>
   [1, 3, 5].map((offset) => parseInt(hex.slice(offset, offset + 2), 16)),
 );
@@ -1678,6 +1686,7 @@ function showPlayer() {
   document.body.removeAttribute('data-loading');
 }
 
+startupMark('ui-init-start');
 $('app').hidden = false;
 paint();
 setEditorOpen(editorOpen);
@@ -1690,20 +1699,27 @@ layout();
 setView(view);
 controls();
 requestAnimationFrame(animate);
+startupMark('ui-init-ready');
 if (initialHash) {
+  startupMark('decode-start');
   const initialEdit = editRevision,
     initialFocus = focusRevision;
   decode(initialHash)
     .then((code) => {
+      startupMark('decode-end');
       if (initialEdit !== editRevision) return;
       loadedSource = code;
       $('editor').value = code;
+      startupMark('editor-value-set');
       const title = gameTitle(code);
       document.title = title ? `${title} — Playload` : 'Playload';
       editorHistory.reset();
       highlightEditor();
+      startupMark('highlight-requested');
       run(code, view === 'play', initialFocus, true);
+      startupMark('run-returned');
       scheduleURL(0, false, true);
+      startupMark('startup-complete');
     })
     .catch((error) => {
       if (initialEdit !== editRevision) return;
@@ -1713,6 +1729,8 @@ if (initialHash) {
       if (view === 'play' && initialFocus === focusRevision) focusGame();
     });
 } else {
+  startupMark('decode-skipped');
   run(starter, true, focusRevision, true);
   scheduleURL(0, false, true);
+  startupMark('startup-complete');
 }
