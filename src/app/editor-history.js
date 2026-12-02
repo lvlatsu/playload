@@ -37,7 +37,7 @@ export class EditorHistory {
     });
   }
 
-  snapshot({ top: initialTop } = {}) {
+  snapshot({ top: initialTop, left: initialLeft } = {}) {
     const editor = this.editor;
     const profileStartup =
       performance.getEntriesByName('playload:history-reset-start').length >
@@ -62,15 +62,17 @@ export class EditorHistory {
     top = initialTop ?? editor.scrollTop;
     if (profileStartup && initialTop === undefined)
       performance.mark('playload:history-scroll-top-end');
-    if (profileStartup) performance.mark('playload:history-scroll-left-start');
-    left = editor.scrollLeft;
-    if (profileStartup) performance.mark('playload:history-scroll-left-end');
+    if (profileStartup && initialLeft === undefined)
+      performance.mark('playload:history-scroll-left-start');
+    left = initialLeft ?? editor.scrollLeft;
+    if (profileStartup && initialLeft === undefined)
+      performance.mark('playload:history-scroll-left-end');
     if (profileStartup) performance.mark('playload:history-selection-end');
     return { source, start, end, direction, top, left };
   }
 
-  reset({ top } = {}) {
-    this.states = [this.snapshot({ top })];
+  reset({ top, left } = {}) {
+    this.states = [this.snapshot({ top, left })];
     this.index = 0;
     this.before = null;
     this.lastType = null;

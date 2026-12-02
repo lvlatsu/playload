@@ -76,7 +76,8 @@ test('line numbers are opt-in and remain aligned for large sources', async ({
     await expect(page.locator('#editor')).toHaveValue(source);
     expect(
       await page.evaluate(() =>
-        performance.getEntriesByName('playload:history-scroll-top-start').length,
+        performance.getEntriesByName('playload:history-scroll-top-start').length +
+        performance.getEntriesByName('playload:history-scroll-left-start').length,
       ),
     ).toBe(0);
     console.log('STARTUP PROFILE', JSON.stringify(await page.evaluate(() => ({
