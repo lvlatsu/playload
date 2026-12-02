@@ -1718,7 +1718,7 @@ if (initialHash) {
       const title = gameTitle(code);
       document.title = title ? `${title} — Playload` : 'Playload';
       startupMark('history-reset-start');
-      editorHistory.reset();
+      editorHistory.reset({ top: 0 });
       startupMark('history-reset-end');
       highlightEditor();
       startupMark('highlight-requested');
