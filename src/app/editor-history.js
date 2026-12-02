@@ -39,14 +39,17 @@ export class EditorHistory {
 
   snapshot() {
     const editor = this.editor;
-    return {
-      source: editor.value,
-      start: editor.selectionStart,
-      end: editor.selectionEnd,
-      direction: editor.selectionDirection,
-      top: editor.scrollTop,
-      left: editor.scrollLeft,
-    };
+    performance.mark('playload:history-value-read-start');
+    const source = editor.value;
+    performance.mark('playload:history-value-read-end');
+    performance.mark('playload:history-selection-read-start');
+    const start = editor.selectionStart,
+      end = editor.selectionEnd,
+      direction = editor.selectionDirection,
+      top = editor.scrollTop,
+      left = editor.scrollLeft;
+    performance.mark('playload:history-selection-read-end');
+    return { source, start, end, direction, top, left };
   }
 
   reset() {
