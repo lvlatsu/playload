@@ -37,6 +37,7 @@ test('Format removes excess blank lines, updates the shared source and remains o
     `${encoded.bytes} compressed bytes · ${page.url().length} URL characters`,
   );
   await expect(page.locator('#editor-highlight')).toHaveText(formatted + '\n');
+  await page.locator('#line-numbers-toggle').click();
   await expect(page.locator('#editor-line-numbers')).toHaveText('1\n2\n3\n4\n5\n6');
   await editor.press('ControlOrMeta+z');
   await expect(editor).toHaveValue(source);
