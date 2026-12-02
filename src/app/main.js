@@ -180,7 +180,12 @@ function status(text = '', target = null) {
   clearTimeout(statusTimer);
   const notice = $('status'),
     copied = text === 'Copied' && !!target;
+  const profileStartup =
+    performance.getEntriesByName('playload:run-show-player-start').length >
+    performance.getEntriesByName('playload:run-returned').length;
+  if (profileStartup) performance.mark('playload:status-animations-start');
   for (const animation of notice.getAnimations()) animation.cancel();
+  if (profileStartup) performance.mark('playload:status-animations-end');
   notice.toggleAttribute('data-copy', copied);
   notice.textContent = text;
 
@@ -405,8 +410,13 @@ function focusEditor() {
 function focusGame(reveal = true) {
   if (view !== 'play') setView('play');
   const screen = $('screen'),
-    target = touch ? $('game') : screen,
-    bounds = target.getBoundingClientRect();
+    target = touch ? $('game') : screen;
+  const profileStartup =
+    performance.getEntriesByName('playload:run-show-player-start').length >
+    performance.getEntriesByName('playload:run-returned').length;
+  if (profileStartup) performance.mark('playload:focus-game-bounds-start');
+  const bounds = target.getBoundingClientRect();
+  if (profileStartup) performance.mark('playload:focus-game-bounds-end');
   screen.focus({ preventScroll: true });
   if (reveal && (bounds.top < 0 || bounds.bottom > innerHeight))
     target.scrollIntoView({ block: 'center', behavior: 'instant' });
