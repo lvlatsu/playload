@@ -39,16 +39,31 @@ export class EditorHistory {
 
   snapshot() {
     const editor = this.editor;
-    performance.mark('playload:history-value-read-start');
-    const source = editor.value;
-    performance.mark('playload:history-value-read-end');
-    performance.mark('playload:history-selection-read-start');
-    const start = editor.selectionStart,
-      end = editor.selectionEnd,
-      direction = editor.selectionDirection,
-      top = editor.scrollTop,
-      left = editor.scrollLeft;
-    performance.mark('playload:history-selection-read-end');
+    const profileStartup =
+      performance.getEntriesByName('playload:history-reset-start').length >
+      performance.getEntriesByName('playload:history-reset-end').length;
+    let source, start, end, direction, top, left;
+    if (profileStartup) performance.mark('playload:history-value-read-start');
+    source = editor.value;
+    if (profileStartup) performance.mark('playload:history-value-read-end');
+
+    if (profileStartup) performance.mark('playload:history-selection-start');
+    if (profileStartup) performance.mark('playload:history-selection-start-start');
+    start = editor.selectionStart;
+    if (profileStartup) performance.mark('playload:history-selection-start-end');
+    if (profileStartup) performance.mark('playload:history-selection-end-start');
+    end = editor.selectionEnd;
+    if (profileStartup) performance.mark('playload:history-selection-end-end');
+    if (profileStartup) performance.mark('playload:history-selection-direction-start');
+    direction = editor.selectionDirection;
+    if (profileStartup) performance.mark('playload:history-selection-direction-end');
+    if (profileStartup) performance.mark('playload:history-scroll-top-start');
+    top = editor.scrollTop;
+    if (profileStartup) performance.mark('playload:history-scroll-top-end');
+    if (profileStartup) performance.mark('playload:history-scroll-left-start');
+    left = editor.scrollLeft;
+    if (profileStartup) performance.mark('playload:history-scroll-left-end');
+    if (profileStartup) performance.mark('playload:history-selection-end');
     return { source, start, end, direction, top, left };
   }
 
