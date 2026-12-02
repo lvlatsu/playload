@@ -184,7 +184,13 @@ function status(text = '', target = null) {
     performance.getEntriesByName('playload:run-show-player-start').length >
     performance.getEntriesByName('playload:run-returned').length;
   if (profileStartup) performance.mark('playload:status-animations-start');
-  for (const animation of notice.getAnimations()) animation.cancel();
+  // A fresh page has no status animation to cancel. Avoid querying Web Animations
+  // until there is visible status content to clear.
+  if (notice.textContent || notice.hasAttribute('data-copy')) {
+    if (profileStartup) performance.mark('playload:status-animation-cancel-start');
+    for (const animation of notice.getAnimations()) animation.cancel();
+    if (profileStartup) performance.mark('playload:status-animation-cancel-end');
+  }
   if (profileStartup) performance.mark('playload:status-animations-end');
   notice.toggleAttribute('data-copy', copied);
   notice.textContent = text;
