@@ -350,7 +350,7 @@ function run(code, takeFocus = false, focusGeneration = focusRevision, waitForSt
     welcome.api.put(touch ? 7 : 6, 8, touch ? 'TAP TO' : 'CLICK TO', 6);
     welcome.api.put(8, 9, 'PLAY', 6);
     render(welcome.pixels);
-    focusAfterRun();
+    focusAfterRun(false);
   } else {
     runtime.load(code);
     runtime.suspend(document.hidden);
@@ -417,15 +417,17 @@ function focusGame(reveal = true) {
   if (view !== 'play') setView('play');
   const screen = $('screen'),
     target = touch ? $('game') : screen;
-  const profileStartup =
-    performance.getEntriesByName('playload:run-show-player-start').length >
-    performance.getEntriesByName('playload:run-returned').length;
-  if (profileStartup) performance.mark('playload:focus-game-bounds-start');
-  const bounds = target.getBoundingClientRect();
-  if (profileStartup) performance.mark('playload:focus-game-bounds-end');
   screen.focus({ preventScroll: true });
-  if (reveal && (bounds.top < 0 || bounds.bottom > innerHeight))
-    target.scrollIntoView({ block: 'center', behavior: 'instant' });
+  if (reveal) {
+    const profileStartup =
+      performance.getEntriesByName('playload:run-show-player-start').length >
+      performance.getEntriesByName('playload:run-returned').length;
+    if (profileStartup) performance.mark('playload:focus-game-bounds-start');
+    const bounds = target.getBoundingClientRect();
+    if (profileStartup) performance.mark('playload:focus-game-bounds-end');
+    if (bounds.top < 0 || bounds.bottom > innerHeight)
+      target.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }
 }
 
 function focusPane() {
