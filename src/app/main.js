@@ -434,13 +434,13 @@ function focusPane() {
   if (view === 'play') $(editorOpen ? focusedPane : 'screen').focus({ preventScroll: true });
 }
 
-function focusAfterRun() {
+function focusAfterRun(reveal = true) {
   if (
     pendingFocus &&
     pendingFocus.element === document.activeElement &&
     pendingFocus.revision === focusRevision
   ) {
-    focusGame();
+    focusGame(reveal);
     if (touch && !$('error-notice').hidden)
       $('error-notice').scrollIntoView({ block: 'nearest', behavior: 'instant' });
   }
