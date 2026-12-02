@@ -85,6 +85,11 @@ test('line numbers are opt-in and remain aligned for large sources', async ({
         performance.getEntriesByName('playload:fit-game-viewport-width-start').length,
       ),
     ).toBe(0);
+    expect(
+      await page.evaluate(() =>
+        performance.getEntriesByName('playload:status-animation-cancel-start').length,
+      ),
+    ).toBe(0);
     console.log('STARTUP PROFILE', JSON.stringify(await page.evaluate(() => ({
       navigation: (() => { const n = performance.getEntriesByType('navigation')[0]; return n && {
         responseEnd: Math.round(n.responseEnd), domInteractive: Math.round(n.domInteractive),
