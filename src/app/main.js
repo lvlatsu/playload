@@ -300,7 +300,7 @@ function disableCRT() {
 
 function run(code, takeFocus = false, focusGeneration = focusRevision, waitForStart = false) {
   startupMark('run-show-player-start');
-  showPlayer();
+  showPlayer(!waitForStart);
   startupMark('run-show-player-end');
   playback.revision++;
   status();
@@ -1704,8 +1704,8 @@ function animate(time) {
   requestAnimationFrame(animate);
 }
 
-function showPlayer() {
-  fitGame();
+function showPlayer(fit = true) {
+  if (fit) fitGame();
   document.body.removeAttribute('data-loading');
 }
 
