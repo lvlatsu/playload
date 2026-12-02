@@ -17,6 +17,15 @@ test('line numbers are opt-in and remain aligned for large sources', async ({
     await expect(page.locator('#start-game')).toBeVisible({ timeout: 3000 });
     expect(Date.now() - started).toBeLessThan(6000);
     await expect(page.locator('#editor')).toHaveValue(source);
+    console.log('STARTUP PROFILE', JSON.stringify(await page.evaluate(() => ({
+      navigation: (() => { const n = performance.getEntriesByType('navigation')[0]; return n && {
+        responseEnd: Math.round(n.responseEnd), domInteractive: Math.round(n.domInteractive),
+        domContentLoaded: Math.round(n.domContentLoadedEventEnd), load: Math.round(n.loadEventEnd),
+      }; })(),
+      marks: performance.getEntriesByType('mark')
+        .filter((entry) => entry.name.startsWith('playload:'))
+        .map((entry) => [entry.name, Math.round(entry.startTime)]),
+    }))));
     expect(await page.locator('#editor-lines')).toBeHidden();
     expect(
       await page.locator('#editor').evaluate((editor) => getComputedStyle(editor).color),
