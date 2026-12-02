@@ -1543,18 +1543,37 @@ window.addEventListener('blur', () => {
 // Workspace layout
 
 function fitGame() {
+  const profileStartup =
+    performance.getEntriesByName('playload:run-show-player-start').length >
+    performance.getEntriesByName('playload:run-show-player-end').length;
+  const mark = (name) => {
+    if (profileStartup) performance.mark('playload:fit-game-' + name);
+  };
   const viewport = $('picture');
-  if (!viewport.clientWidth || !viewport.clientHeight) return;
+  mark('viewport-width-start');
+  const viewportWidth = viewport.clientWidth;
+  mark('viewport-width-end');
+  mark('viewport-height-start');
+  const viewportHeight = viewport.clientHeight;
+  mark('viewport-height-end');
+  if (!viewportWidth || !viewportHeight) return;
+  mark('computed-style-start');
   const style = getComputedStyle(viewport);
+  mark('computed-style-end');
   const width =
-    viewport.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    viewportWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
   const height =
-    viewport.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+    viewportHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
   const stage = document.querySelector('.stage'),
     size = Math.max(0, Math.floor(Math.min(width, (height * 160) / 144)));
+  mark('stage-width-write-start');
   stage.style.width = size + 'px';
-  const player = $('viewport'),
-    errorRows = Math.max(1, Math.min(5, Math.floor((player.clientHeight - 8) / 20)));
+  mark('stage-width-write-end');
+  const player = $('viewport');
+  mark('player-height-start');
+  const playerHeight = player.clientHeight;
+  mark('player-height-end');
+  const errorRows = Math.max(1, Math.min(5, Math.floor((playerHeight - 8) / 20)));
   player.style.setProperty('--error-text-height', errorRows * 20 + 'px');
 }
 
