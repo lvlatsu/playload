@@ -112,8 +112,8 @@ export function createEngine(presets = [], compileScore = (s) => s) {
   };
 
   const button = (id) => {
-    if (!Number.isInteger(id) || id < 0 || id > 5)
-      throw new RangeError('Button must be 0–5 (UDLRAB)');
+    if (!Number.isInteger(id) || id < 0 || id > 7)
+      throw new RangeError('Button must be 0–7 (UDLRABSELECTSTART)');
     return 1 << id;
   };
 
@@ -768,7 +768,7 @@ export function createEngine(presets = [], compileScore = (s) => s) {
       return currentPalette.map((entry) => entry.slice());
     },
     input(mask) {
-      mask &= 63;
+      mask &= 255;
       pressed |= mask & ~held;
       held = mask;
     },
