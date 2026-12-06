@@ -164,7 +164,7 @@ test('the untouched starter keeps a plain URL until one character changes, inclu
   await expect
     .poll(() =>
       page.evaluate(async () => {
-        if (!/^#(?:v1|1)\\./.test(location.hash)) return null;
+        if (!/^#(?:v1|1)\./.test(location.hash)) return null;
         const { decode } = await import('/src/payload.js');
         return decode(location.hash);
       }),
