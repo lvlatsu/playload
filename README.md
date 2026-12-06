@@ -22,4 +22,4 @@
   <a href="https://kitao.dev/playload/"><img src="assets/images/info-examples.png" alt="Playable game and sound examples with their source inside the URL" width="400"></a>
 </p>
 
-4-direction and 2-button input (⬆ ⬇ ⬅ ➡ Ⓐ Ⓑ)
+4-direction and 4-button input (⬆ ⬇ ⬅ ➡ Ⓐ Ⓑ SELECT START)
