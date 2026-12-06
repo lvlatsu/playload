@@ -1285,7 +1285,7 @@ test('all eight buttons support simultaneous presses, holds, releases and re-pre
   engine.step(() => {
     for (let b = 0; b < 8; b++) assert.equal(engine.api.btnp(b), false);
   });
-  for (const value of [-1, 6, 0.5, NaN, '0', null, undefined]) {
+  for (const value of [-1, 8, 0.5, NaN, '0', null, undefined]) {
     assert.throws(() => engine.api.btn(value), RangeError);
     assert.throws(() => engine.api.btnp(value), RangeError);
   }
