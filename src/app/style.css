@@ -1330,6 +1330,20 @@ button * {
   gap: 8px;
 }
 
+.system-buttons {
+  display: flex;
+  align-self: flex-end;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.system-buttons button {
+  width: 48px;
+  height: 32px;
+  padding: 0 2px;
+  font-size: 10px;
+}
+
 body[data-touch='true'] kbd {
   display: none;
 }
@@ -1527,6 +1541,40 @@ body[data-touch='true'] .ab button {
   height: 56px;
   border-radius: 50%;
   background: var(--soft);
+}
+
+body[data-touch='true'] .system-buttons button {
+  width: 48px;
+  height: 32px;
+  border-radius: 4px;
+  background: var(--soft);
+}
+
+@media (max-width: 360px) {
+  body[data-touch='true'] .dpad {
+    grid-template-columns: repeat(3, 40px);
+    grid-template-rows: repeat(3, 40px);
+  }
+
+  body[data-touch='true'] [data-input] {
+    width: 40px;
+    height: 40px;
+  }
+
+  body[data-touch='true'] .ab {
+    gap: 4px;
+  }
+
+  body[data-touch='true'] .ab button {
+    width: 48px;
+    height: 48px;
+  }
+
+  body[data-touch='true'] .system-buttons button {
+    width: 34px;
+    height: 30px;
+    font-size: 9px;
+  }
 }
 
 body[data-touch='true'] button[data-held='true'] {
