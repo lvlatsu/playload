@@ -24,7 +24,8 @@
           "example": "if (btn(3)) put(1, 1, \"→\") // Held",
           "buttons": [
             "0 ↑ · 1 ↓ · 2 ← · 3 →",
-            "4 Ⓐ (Z/J) · 5 Ⓑ (X/K)"
+            "4 Ⓐ (Z/J) · 5 Ⓑ (X/K)",
+            "6 SELECT · 7 START"
           ]
         },
         {
