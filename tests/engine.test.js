@@ -1253,37 +1253,37 @@ test('play caches compiled scores independently in each game', () => {
   assert.notEqual(other.sounds()[0].score, events[0].score);
 });
 
-test('all six buttons support simultaneous presses, holds, releases and re-presses', () => {
+test('all eight buttons support simultaneous presses, holds, releases and re-presses', () => {
   const engine = createEngine();
-  for (let b = 0; b < 6; b++) {
+  for (let b = 0; b < 8; b++) {
     assert.equal(engine.api.btn(b), false);
     assert.equal(engine.api.btnp(b), false);
   }
-  engine.input(63 | 128);
+  engine.input(255);
   engine.step(() => {
-    for (let b = 0; b < 6; b++) {
+    for (let b = 0; b < 8; b++) {
       assert(engine.api.btn(b));
       assert(engine.api.btnp(b));
     }
   });
-  engine.input(63);
+  engine.input(255);
   engine.step(() => {
-    for (let b = 0; b < 6; b++) {
+    for (let b = 0; b < 8; b++) {
       assert(engine.api.btn(b));
       assert.equal(engine.api.btnp(b), false);
     }
   });
   engine.input(0);
-  engine.input(63);
+  engine.input(255);
   engine.input(0);
   engine.step(() => {
-    for (let b = 0; b < 6; b++) {
+    for (let b = 0; b < 8; b++) {
       assert.equal(engine.api.btn(b), false);
       assert(engine.api.btnp(b));
     }
   });
   engine.step(() => {
-    for (let b = 0; b < 6; b++) assert.equal(engine.api.btnp(b), false);
+    for (let b = 0; b < 8; b++) assert.equal(engine.api.btnp(b), false);
   });
   for (const value of [-1, 6, 0.5, NaN, '0', null, undefined]) {
     assert.throws(() => engine.api.btn(value), RangeError);
