@@ -472,7 +472,7 @@ function readGamepads() {
       for (const pad of navigator.getGamepads?.() || []) {
         if (!pad?.connected || pad.mapping !== 'standard') continue;
         // Standard mapping: D-pad, left stick, bottom and right face buttons.
-        for (const [id, button] of [12, 13, 14, 15, 0, 1].entries())
+        for (const [id, button] of [12, 13, 14, 15, 0, 1, 8, 9].entries())
           if (pad.buttons[button]?.pressed) mask |= 1 << id;
         if (pad.axes[1] < -0.5) mask |= 1;
         if (pad.axes[1] > 0.5) mask |= 2;
@@ -1449,7 +1449,10 @@ function padMask(event, previous = 0) {
   return mask;
 }
 
-for (const control of [dpad, ...document.querySelectorAll('.ab [data-input]')]) {
+for (const control of [
+  dpad,
+  ...document.querySelectorAll('.ab [data-input], .system-buttons [data-input]'),
+]) {
   control.onpointerdown = (event) => {
     if (!(playback.running || runtime.pending) || view !== 'play' || (touch && toolsOpen)) return;
     if (playback.paused) return;
