@@ -24,7 +24,7 @@ test('the touch workspace stays centered and keeps controls accessible through r
         }),
       )
       .toBeLessThanOrEqual(1);
-    for (const selector of ['#screen', '.dpad', '.ab', '#tools-toggle', '#site-link']) {
+    for (const selector of ['#screen', '.dpad', '.system-buttons', '.ab', '#tools-toggle', '#site-link']) {
       const box = await page.locator(selector).boundingBox();
       expect(box.x, selector).toBeGreaterThanOrEqual(0);
       expect(box.y, selector).toBeGreaterThanOrEqual(0);
