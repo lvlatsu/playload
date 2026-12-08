@@ -6,10 +6,11 @@ test('a timer error retains its message while the game is paused between frames'
   await page.goto('/playload/app/');
   await page
     .locator('#editor')
-    .fill('setTimeout(() => { throw Error("Timer failed"); }, 1000); function tick() { cls(4); }');
+    .fill('setTimeout(() => { throw Error("Timer failed"); }, 5000); function tick() { cls(4); }');
   await page.locator('#run').click();
   await expect(page.locator('#pause')).toBeEnabled();
   await page.locator('#pause').click();
+  await expect(page.locator('#pause')).toHaveText('Resume');
   await expect(page.locator('#error')).toContainText('Timer failed');
   await expect(page.locator('iframe')).toHaveCount(0);
 });
