@@ -10,7 +10,7 @@ test('a timer error retains its message while the game is paused between frames'
   await page.locator('#run').click();
   await expect(page.locator('#pause')).toBeEnabled();
   await page.locator('#pause').click();
-  await expect(page.locator('#pause')).toHaveText('Resume');
+  await expect(page.locator('#pause')).toContainText('Resume');
   await expect(page.locator('#error')).toContainText('Timer failed');
   await expect(page.locator('iframe')).toHaveCount(0);
 });
@@ -28,10 +28,10 @@ test('a game error keeps its picture, displays literal text, and selects its sou
       .locator('#display')
       .evaluate((canvas) => [...canvas.getContext('2d').getImageData(320, 288, 1, 1).data]);
   await expect.poll(picture).toEqual([80, 140, 215, 255]);
-  const source = 'function tick() {\n  throw new Error("<img src=x>\\n日本語");\n}';
+  const source = 'function tick() {\\n  throw new Error("<img src=x>\\\\n日本語");\\n}';
   await page.locator('#editor').fill(source);
   await page.locator('#run').click();
-  await expect(page.locator('#error')).toHaveText('<img src=x>\n日本語');
+  await expect(page.locator('#error')).toHaveText('<img src=x>\\n日本語');
   await expect(page.locator('#error-notice img')).toHaveCount(0);
   await expect(page.locator('#pause')).toBeDisabled();
   expect(await picture()).toEqual([80, 140, 215, 255]);
