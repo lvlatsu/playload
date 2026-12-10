@@ -30,7 +30,8 @@ export function readGameReply(data, starting, pendingSteps) {
 
   const steps = starting ? 1 : data?.steps;
   if (
-    !fields(data, ['type', 'pixels', 'sounds', 'palette'], starting ? [] : ['steps']) ||
+    !fields(data, ['type', 'pixels', 'sounds', 'palette'], starting ? ['startButtonGame'] : ['steps', 'startButtonGame']) ||
+    (data.startButtonGame !== undefined && typeof data.startButtonGame !== 'boolean') ||
     data.type !== (starting ? 'ready' : 'frame') ||
     !Number.isInteger(steps) ||
     steps < 1 ||
