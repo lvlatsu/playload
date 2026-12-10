@@ -81,6 +81,7 @@ export function createEngine(presets = [], compileScore = (s) => s) {
   });
   let held = 0,
     pressed = 0,
+    startButtonGame = false,
     pcgBytes = 0,
     firstFrame = true,
     spriteOverflow = false,
@@ -729,6 +730,14 @@ export function createEngine(presets = [], compileScore = (s) => s) {
     return pixels;
   }
 
+  function ustb(value) {
+    if (arguments.length === 0) return startButtonGame;
+    if (arguments.length !== 1 || typeof value !== 'boolean')
+      throw new TypeError('ustb needs a boolean value');
+    startButtonGame = value;
+    return startButtonGame;
+  }
+
   const api = {
     cls,
     put,
@@ -739,6 +748,7 @@ export function createEngine(presets = [], compileScore = (s) => s) {
     uelp,
     btn: (id) => !!(held & button(id)),
     btnp: (id) => !!(pressed & button(id)),
+    ustb,
     play,
     scr,
     pcg,
@@ -766,6 +776,9 @@ export function createEngine(presets = [], compileScore = (s) => s) {
     },
     get palette() {
       return currentPalette.map((entry) => entry.slice());
+    },
+    get startButtonGame() {
+      return startButtonGame;
     },
     input(mask) {
       mask &= 255;
