@@ -103,13 +103,19 @@ const pointers = new Map(),
   directions = new Set(),
   keys = new Map(),
   startKeys = new Set();
-let gamepadMask = 0;
+let gamepadMask = 0,
+  startButtonGame = false,
+  startButtonDown = false,
+  startButtonLock = false;
 
 // Playback
 
 const audio = new Sound((message) => status('Sound: ' + message));
 const runtime = new Runtime(
-  (...args) => playback.frame(...args),
+  (...args) => {
+    if (args.length > 4) startButtonGame = args[4];
+    playback.frame(...args.slice(0, 4));
+  },
   (error) => {
     playback.running = false;
     playback.awaitingStart = false;
@@ -321,6 +327,9 @@ function run(code, takeFocus = false, focusGeneration = focusRevision, waitForSt
   audio.reset();
   playback.awaitingStart = waitForStart;
   playback.paused = waitForStart;
+  startButtonGame = false;
+  startButtonDown = false;
+  startButtonLock = false;
   playback.running = false;
   startupMark('run-playback-sync-start');
   playback.sync();
@@ -405,7 +414,7 @@ function release() {
   keys.clear();
   pointers.clear();
   directions.clear();
-  syncInput(0);
+  syncInput(0, false);
 }
 
 function focusEditor() {
@@ -447,12 +456,26 @@ function focusAfterRun(reveal = true) {
   pendingFocus = null;
 }
 
-function syncInput(padMask = readGamepads()) {
+function syncInput(padMask = readGamepads(), clearStartLock = true) {
   if (padMask & ~gamepadMask) audio.unlock();
   gamepadMask = padMask;
   let mask = padMask;
   for (const value of keys.values()) mask |= 1 << value;
   for (const value of pointers.values()) mask |= value;
+
+  const startDown = !!(mask & 128);
+  if (!startButtonGame) {
+    if (!startDown && clearStartLock) startButtonLock = false;
+    if (startDown && !startButtonDown && !startButtonLock) {
+      startButtonLock = true;
+      startButtonDown = true;
+      $('pause').click();
+      return;
+    }
+    mask &= ~128;
+  }
+  startButtonDown = startDown;
+
   for (const button of document.querySelectorAll('[data-input]'))
     button.dataset.held = String(!!(mask & (1 << Number(button.dataset.input))));
   runtime.input(mask);
@@ -462,7 +485,7 @@ function readGamepads() {
   let mask = 0;
   if (
     playback.running &&
-    !playback.paused &&
+    (!playback.paused || !startButtonGame) &&
     view === 'play' &&
     !(touch && toolsOpen) &&
     document.hasFocus() &&
@@ -472,6 +495,10 @@ function readGamepads() {
       for (const pad of navigator.getGamepads?.() || []) {
         if (!pad?.connected || pad.mapping !== 'standard') continue;
         // Standard mapping: D-pad, left stick, bottom and right face buttons.
+        if (playback.paused) {
+          if (pad.buttons[9]?.pressed) mask |= 128;
+          continue;
+        }
         for (const [id, button] of [12, 13, 14, 15, 0, 1, 8, 9].entries())
           if (pad.buttons[button]?.pressed) mask |= 1 << id;
         if (pad.axes[1] < -0.5) mask |= 1;
@@ -1455,7 +1482,7 @@ for (const control of [
 ]) {
   control.onpointerdown = (event) => {
     if (!(playback.running || runtime.pending) || view !== 'play' || (touch && toolsOpen)) return;
-    if (playback.paused) return;
+    if (playback.paused && (control === dpad || startButtonGame || control.dataset.input !== '7')) return;
     event.preventDefault();
     focusGame(false);
     audio.unlock();
