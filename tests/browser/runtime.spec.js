@@ -544,6 +544,7 @@ test('external file changes restart the game and update code, title and URL with
   await expect(page).toHaveTitle('Modified — Playload');
   expect(new URL(page.url()).hash).toBe('');
   await page.locator('#size-recalculate').click();
+  await expect.poll(() => page.evaluate(() => location.hash)).toMatch(/^#v1\./);
   await expect
     .poll(() =>
       page.evaluate(async () => {
