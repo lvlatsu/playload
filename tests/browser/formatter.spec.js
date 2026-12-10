@@ -149,6 +149,8 @@ test('Undo and Redo restore the editor scroll position', async ({ page }) => {
   const initialScrollTop = await editor.evaluate((element) => element.scrollTop);
   expect(initialScrollTop).toBeGreaterThan(0);
 
+  // Keep this edit separate from fill(), which may be grouped as one typing transaction.
+  await page.waitForTimeout(1100);
   await editor.pressSequentially('x');
   await expect(editor).toHaveValue(source + 'x');
   await editor.press('ControlOrMeta+z');
