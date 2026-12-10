@@ -772,6 +772,25 @@ test('undo and redo follow the printed letters on QWERTZ, Dvorak and Cyrillic la
 });
 
 
+test('worker reports the START button mode on ready and every frame', async () => {
+  const { messages, send } = createGameWorker();
+  await send({
+    type: 'load',
+    source: `
+      let startMode = false;
+      function tick() {
+        startMode = !startMode;
+        ustb(startMode);
+      }
+    `,
+  });
+  assert.equal(messages[0].type, 'ready');
+  assert.equal(messages[0].startButtonGame, true);
+  await send({ type: 'frame', steps: 1 });
+  assert.equal(messages[1].type, 'frame');
+  assert.equal(messages[1].startButtonGame, false);
+});
+
 test('worker exposes ucpl and sends changed RGB colors with each frame', async () => {
   const { messages, send } = createGameWorker();
   await send({
