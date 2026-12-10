@@ -5,7 +5,7 @@ import { latinLetter } from './keys.js';
 export class EditorHistory {
   constructor(editor) {
     this.editor = editor;
-    this.reset();
+    this.reset({ top: 0, left: 0 });
 
     editor.addEventListener('beforeinput', (event) => {
       if (event.inputType === 'historyUndo' || event.inputType === 'historyRedo') {
