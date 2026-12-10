@@ -487,7 +487,7 @@ function readGamepads() {
     playback.running &&
     (!playback.paused || !startButtonGame) &&
     view === 'play' &&
-    !(touch && toolsOpen) &&
+    (!(touch && toolsOpen) || (playback.paused && !startButtonGame)) &&
     document.hasFocus() &&
     document.activeElement === $('screen')
   ) {
@@ -1481,7 +1481,11 @@ for (const control of [
   ...document.querySelectorAll('.ab [data-input], .system-buttons [data-input]'),
 ]) {
   control.onpointerdown = (event) => {
-    if (!(playback.running || runtime.pending) || view !== 'play' || (touch && toolsOpen)) return;
+    if (
+      !(playback.running || runtime.pending) ||
+      view !== 'play' ||
+      (touch && toolsOpen && !(playback.paused && !startButtonGame && control.dataset.input === '7'))
+    ) return;
     if (playback.paused && (control === dpad || startButtonGame || control.dataset.input !== '7')) return;
     event.preventDefault();
     focusGame(false);
