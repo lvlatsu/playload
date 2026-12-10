@@ -42,6 +42,7 @@ export function startGameWorker(presets, scope = globalThis) {
             pixels: engine.pixels,
             sounds: engine.sounds(),
             palette: engine.palette,
+            startButtonGame: engine.startButtonGame,
           });
           break;
         }
@@ -63,6 +64,7 @@ export function startGameWorker(presets, scope = globalThis) {
             sounds,
             steps,
             palette: engine.palette,
+            startButtonGame: engine.startButtonGame,
           });
           break;
         }
