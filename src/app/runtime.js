@@ -43,7 +43,10 @@ export class Runtime {
       clearTimeout(this.watchdog);
       this.pending = false;
       this.starting = false;
-      this.onFrame(data.pixels, data.sounds, data.type === 'ready', data.palette);
+      if (data.startButtonGame === undefined)
+        this.onFrame(data.pixels, data.sounds, data.type === 'ready', data.palette);
+      else
+        this.onFrame(data.pixels, data.sounds, data.type === 'ready', data.palette, data.startButtonGame);
     };
     this.worker.onerror = (event) => {
       event.preventDefault?.();
