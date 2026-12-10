@@ -34,11 +34,11 @@ test('the public surface exposes drawing and math APIs with a fixed 20 by 18 scr
   const engine = createEngine(),
     { api } = engine;
   assert.deepEqual(Object.keys(api), [
-    'cls', 'put', 'spr', 'upix', 'ulin', 'urec', 'uelp', 'btn', 'btnp', 'play',
+    'cls', 'put', 'spr', 'upix', 'ulin', 'urec', 'uelp', 'btn', 'btnp', 'ustb', 'play',
     'scr', 'pcg', 'BG', 'MG', 'FG', 'ucpl',
     'urnd', 'usin', 'ucos', 'utan', 'usqr', 'uabs', 'uflr', 'ucei', 'umin', 'umax', 'upow', 'uatan2',
   ]);
-  assert.equal(Object.values(api).filter((value) => typeof value === 'function').length, 22);
+  assert.equal(Object.values(api).filter((value) => typeof value === 'function').length, 23);
   assert.equal(api.spr.length, 4);
   assert.equal(api.scr.length, 18);
   assert(api.scr.every((row) => row.length === 20 && row.every((cell) => cell.chr === ' ')));
@@ -1213,6 +1213,21 @@ test('each game has independent screen, sprites, PCG, input, and sound', () => {
   assert.equal(pixel(second, 1), 0);
   assert.equal(second.api.btn(0), false);
   assert.deepEqual(second.sounds(), []);
+});
+
+test('ustb gets and changes the START button mode using booleans', () => {
+  const engine = createEngine(),
+    { api } = engine;
+  assert.equal(api.ustb(), false);
+  assert.equal(engine.startButtonGame, false);
+  assert.equal(api.ustb(true), true);
+  assert.equal(api.ustb(), true);
+  assert.equal(engine.startButtonGame, true);
+  assert.equal(api.ustb(false), false);
+  assert.equal(api.ustb(), false);
+  for (const value of [0, 1, 'true', null, undefined, {}])
+    assert.throws(() => api.ustb(value), TypeError);
+  assert.throws(() => api.ustb(false, true), TypeError);
 });
 
 test('btnp preserves a quick press/release until the next tick and does not repeat', () => {
