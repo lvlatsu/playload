@@ -136,3 +136,26 @@ test('edits made while the formatter is loading take precedence over its result'
   await expect(editor).toHaveValue(newer);
   await expect(page.locator('#format')).toBeEnabled();
 });
+
+test('Undo and Redo restore the editor scroll position', async ({ page }) => {
+  await page.goto('/playload/app/');
+  const editor = page.locator('#editor');
+  const source = Array.from({ length: 240 }, (_, index) => `// line ${index}`).join('\\n');
+  await editor.fill(source);
+  await editor.evaluate((element) => {
+    element.scrollTop = element.scrollHeight;
+    element.setSelectionRange(element.value.length, element.value.length);
+  });
+  const initialScrollTop = await editor.evaluate((element) => element.scrollTop);
+  expect(initialScrollTop).toBeGreaterThan(0);
+
+  await editor.pressSequentially('x');
+  await expect(editor).toHaveValue(source + 'x');
+  await editor.press('ControlOrMeta+z');
+  await expect(editor).toHaveValue(source);
+  await expect.poll(() => editor.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+
+  await editor.press('ControlOrMeta+Shift+z');
+  await expect(editor).toHaveValue(source + 'x');
+  await expect.poll(() => editor.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+});
