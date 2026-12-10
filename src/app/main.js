@@ -489,7 +489,7 @@ function readGamepads() {
     view === 'play' &&
     (!(touch && toolsOpen) || (playback.paused && !startButtonGame)) &&
     document.hasFocus() &&
-    document.activeElement === $('screen')
+    (playback.paused && !startButtonGame || document.activeElement === $('screen'))
   ) {
     try {
       for (const pad of navigator.getGamepads?.() || []) {
