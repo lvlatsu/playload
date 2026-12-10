@@ -140,7 +140,7 @@ test('edits made while the formatter is loading take precedence over its result'
 test('Undo and Redo restore the editor scroll position', async ({ page }) => {
   await page.goto('/playload/app/');
   const editor = page.locator('#editor');
-  const source = Array.from({ length: 240 }, (_, index) => `// line ${index}`).join('\\n');
+  const source = Array.from({ length: 240 }, (_, index) => \`// line \${index}\`).join('\n');
   await editor.fill(source);
   await editor.evaluate((element) => {
     element.scrollTop = element.scrollHeight;
