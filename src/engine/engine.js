@@ -730,10 +730,10 @@ export function createEngine(presets = [], compileScore = (s) => s) {
     return pixels;
   }
 
-  function ustb(value) {
+  function usbs(value) {
     if (arguments.length === 0) return startButtonGame;
     if (arguments.length !== 1 || typeof value !== 'boolean')
-      throw new TypeError('ustb needs a boolean value');
+      throw new TypeError('usbs needs a boolean value');
     startButtonGame = value;
     return startButtonGame;
   }
@@ -748,7 +748,7 @@ export function createEngine(presets = [], compileScore = (s) => s) {
     uelp,
     btn: (id) => !!(held & button(id)),
     btnp: (id) => !!(pressed & button(id)),
-    ustb,
+    usbs,
     play,
     scr,
     pcg,
