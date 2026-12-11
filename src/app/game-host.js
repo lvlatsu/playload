@@ -62,7 +62,7 @@ function connect(event) {
         data?.type === 'input' &&
         Number.isInteger(data.mask) &&
         data.mask >= 0 &&
-        data.mask <= 63
+        data.mask <= 255
       ) {
         gamePort.postMessage(data);
         return;
