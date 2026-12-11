@@ -780,7 +780,7 @@ test('worker reports the START button mode on ready and every frame', async () =
       let startMode = false;
       function tick() {
         startMode = !startMode;
-        ustb(startMode);
+        usbs(startMode);
       }
     `,
   });
