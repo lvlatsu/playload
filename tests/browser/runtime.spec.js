@@ -793,6 +793,22 @@ test('Info interactions stay in Info when a shared URL finishes decoding', async
 
 test.describe('touch player', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 812 } });
+  test('START pauses and resumes without expanding tools', async ({ page }) => {
+    const { hash } = await encode('function tick() {}');
+    await page.goto('/playload/app/' + hash);
+    await page.locator('#start-game').tap();
+    await expect(page.locator('#pause')).toContainText('Pause');
+    await expect(page.locator('#tools-toggle')).toHaveAttribute('aria-expanded', 'false');
+
+    await page.locator('[data-input="7"]').tap();
+    await expect(page.locator('#pause')).toContainText('Resume');
+    await expect(page.locator('#tools-toggle')).toHaveAttribute('aria-expanded', 'false');
+
+    await page.locator('[data-input="7"]').tap();
+    await expect(page.locator('#pause')).toContainText('Pause');
+    await expect(page.locator('#tools-toggle')).toHaveAttribute('aria-expanded', 'false');
+  });
+
   test('direction and action touches work together and rotation releases a held direction', async ({
     page,
     browserName,
