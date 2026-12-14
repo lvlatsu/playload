@@ -417,6 +417,17 @@ function release() {
   syncInput(0, false);
 }
 
+function togglePause(expandTools = true) {
+  playback.paused = !playback.paused;
+  if (expandTools) toolsOpen = touch && playback.paused && !editorOpen;
+  else if (!playback.paused) toolsOpen = false;
+  release();
+  audio.unlock();
+  playback.sync();
+  controls();
+  fitGame();
+}
+
 function focusEditor() {
   $('editor').focus({ preventScroll: true });
   if (touch || innerWidth < 600) window.scrollTo({ top: 0, behavior: 'instant' });
@@ -469,7 +480,7 @@ function syncInput(padMask = readGamepads(), clearStartLock = true) {
     if (startDown && !startButtonDown && !startButtonLock) {
       startButtonLock = true;
       startButtonDown = true;
-      $('pause').click();
+      togglePause(false);
       return;
     }
     mask &= ~128;
@@ -555,15 +566,7 @@ $('viewport').onclick = (event) => {
 };
 $('start-game').onclick = () => startGame();
 $('game').addEventListener('pointerdown', () => audio.unlock());
-$('pause').onclick = () => {
-  playback.paused = !playback.paused;
-  toolsOpen = touch && playback.paused && !editorOpen;
-  release();
-  audio.unlock();
-  playback.sync();
-  controls();
-  fitGame();
-};
+$('pause').onclick = () => togglePause();
 $('tools-toggle').onclick = () => {
   toolsOpen = !toolsOpen;
   if (toolsOpen)
