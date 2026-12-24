@@ -484,6 +484,20 @@ export function createEngine(presets = [], compileScore = (s) => s) {
     }
   }
 
+  // Queue an opaque multi-colour sprite. Palette and alpha extensions follow
+  // when the final-colour buffer supports them.
+  function uspr(src, x, y, palette, transparency = 0, mono) {
+    if (!spriteResources.has(src)) throw new TypeError('uspr needs a registered resource');
+    x = coordinate(x);
+    y = coordinate(y);
+    if (palette !== undefined) throw new TypeError('Custom sprite palettes are not implemented yet');
+    if (transparency !== 0) throw new RangeError('Sprite transparency is not implemented yet');
+    if (mono !== undefined && (!Number.isInteger(mono) || mono < 1 || mono > 7))
+      throw new RangeError('Sprite mono color must be 1–7');
+    if (sprites.length < 128) sprites.push({ type: 'multi', src, x, y, mono });
+    else glitchSprite(x, y);
+  }
+
   function enqueuePoint(queue, x, y, col) {
     x = coordinate(x);
     y = coordinate(y);
@@ -721,8 +735,26 @@ export function createEngine(presets = [], compileScore = (s) => s) {
     }
   }
 
+  function drawMulti(command) {
+    const { src, x, y, mono } = command;
+    const rows = spriteResources.get(src).split(',');
+    const left = Math.max(0, -x);
+    const top = Math.max(0, -y);
+    const right = Math.min(src.width, width - x);
+    const bottom = Math.min(src.height, height - y);
+    for (let sy = top; sy < bottom; sy++) {
+      const row = rows[sy];
+      for (let sx = left; sx < right; sx++) {
+        const index = row.charCodeAt(sx) - 48;
+        if (index !== 0) pixels[(y + sy) * width + x + sx] = mono ?? index;
+      }
+    }
+  }
+
   function drawCommand(command) {
-    if (command.chr !== undefined) {
+    if (command.type === 'multi') {
+      drawMulti(command);
+    } else if (command.chr !== undefined) {
       draw(command.chr, command.x, command.y, command.col, null);
     } else if (command.type === 'point') {
       setPixel(command.x, command.y, command.col);
@@ -777,6 +809,7 @@ export function createEngine(presets = [], compileScore = (s) => s) {
     btnp: (id) => !!(pressed & button(id)),
     usbs,
     usrc,
+    uspr,
     play,
     scr,
     pcg,
