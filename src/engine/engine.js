@@ -30,6 +30,33 @@ export function createEngine(presets = [], compileScore = (s) => s) {
     cache = new Map(),
     patterns = new WeakMap(),
     modifiedPcg = new Set();
+  // Multi-colour sprite resources, private to this engine run.
+  const spriteResources = new WeakMap();
+  function usrc(img, x, y, w, h) {
+    const values = [x, y, w, h];
+    if (!values.every(Number.isFinite))
+      throw new TypeError('usrc needs finite x, y, w and h');
+    [x, y, w, h] = values.map(Math.trunc);
+    if (w <= 0 || h <= 0 || w % 8 || h % 8 || w > width * 3 || h > height * 3)
+      throw new RangeError('usrc dimensions must be multiples of 8, up to 480 x 432');
+    const rows = typeof img === 'string' ? img.split(',') : [];
+    const sourceWidth = rows[0]?.length || 8;
+    const pixels = [];
+    for (let dy = 0; dy < h; dy++) {
+      const sy = y + dy;
+      const row = sy >= 0 ? rows[sy] || '' : '';
+      let line = '';
+      for (let dx = 0; dx < w; dx++) {
+        const sx = x + dx;
+        const ch = sx >= 0 && sx < sourceWidth ? row[sx] : undefined;
+        line += ch >= '0' && ch <= '7' ? ch : '0';
+      }
+      pixels.push(line);
+    }
+    const resource = Object.freeze({ width: w, height: h });
+    spriteResources.set(resource, pixels.join(','));
+    return resource;
+  }
   const segmenter = new Intl.Segmenter('en', { granularity: 'grapheme' });
   // Capture before game code can replace Math.random().
   const random = Math.random;
@@ -749,6 +776,7 @@ export function createEngine(presets = [], compileScore = (s) => s) {
     btn: (id) => !!(held & button(id)),
     btnp: (id) => !!(pressed & button(id)),
     usbs,
+    usrc,
     play,
     scr,
     pcg,
